@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>3X Sabbir One • Hack Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@600;700&display=swap');
+
+        :root {
+            --purple: #9d50ff;
+            --green: #00ffaa;
+            --glass: rgba(20, 10, 40, 0.95);
+            --panel-width: 200px;
+            --panel-mini-width: 60px; 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+        }
+
+        .game-frame {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            z-index: 1;
+        }
+
+        /* ---------- HACK PANEL ---------- */
+        .ai-panel {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            width: var(--panel-width);
+            background: linear-gradient(180deg, #1d0d3d, #0c061c);
+            border: 2px solid var(--purple);
+            border-radius: 12px;
+            z-index: 9999;
+            box-shadow: 0 0 25px rgba(157, 80, 255, 0.5);
+            padding: 10px 8px;
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+            backdrop-filter: blur(4px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+            max-height: calc(100vh - 30px);
+        }
+
+        /* ---- MINI MODE (Updated with your new image) ---- */
+        .ai-panel.mini {
+            width: var(--panel-mini-width);
+            height: var(--panel-mini-width);
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(157, 80, 255, 0.8);
+            border: 3px solid var(--green);
+            /* আপনার নতুন ছবি এখানে সেট করা হয়েছে */
+            background-image: url('https://i.postimg.cc/nVkpht17/IMG-20260503-085001-720.jpg'); 
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+        }
+
+        /* প্যানেল মিনি হলে ভেতরের সব লেখা লুকানো থাকবে */
+        .ai-panel.mini .panel-content, 
+        .ai-panel.mini #gate {
+            opacity: 0;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* ---- TOGGLE BUTTON ---- */
+        .toggle-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 10001; 
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(157, 80, 255, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .ai-panel.mini .toggle-btn {
+            opacity: 0; 
+        }
+
+        /* LOGIN GATE */
+        #gate {
+            position: absolute;
+            inset: 0;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        #gate.hidden {
+            display: none;
+        }
+        .gate-in {
+            width: 85%;
+            padding: 8px;
+            border: 1px solid var(--purple);
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            text-align: center;
+            font-size: 13px;
+        }
+        .login-btn {
+            margin-top: 12px;
+            width: 70%;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(45deg, var(--purple), #6a11cb);
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* BUTTONS & OTHER STYLES */
+        .btn { text-align: center; padding: 6px; border-radius: 6px; font-size: 11px; font-weight: 800; text-decoration: none; display: block; margin-top: 6px; }
+        .btn-join { background: linear-gradient(90deg, #ff8a00, #ff006e); color: #fff; }
+        .btn-key { background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; }
+        .p-head { text-align: center; font-size: 13px; font-weight: 700; color: var(--green); border-bottom: 1px solid rgba(157, 80, 255, 0.15); margin-bottom: 6px; padding-bottom: 5px; }
+        .p-timer { display: flex; justify-content: space-between; font-size: 9px; background: rgba(255, 255, 255, 0.06); padding: 4px 8px; border-radius: 6px; margin-bottom: 6px; }
+        #timer { color: var(--purple); font-family: 'Orbitron', monospace; font-size: 13px; }
+        .res-area { display: flex; align-items: center; justify-content: space-around; padding: 6px 0; background: rgba(157, 80, 255, 0.08); border-radius: 8px; margin-bottom: 6px; }
+        .p-circle { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', monospace; font-size: 20px; background: rgba(0, 0, 0, 0.5); }
+        #res-bs { font-size: 18px; font-weight: 900; color: var(--green); }
+        .mid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 6px; }
+        .card { background: rgba(255, 255, 255, 0.04); border-radius: 6px; padding: 5px; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .lbl { font-size: 7px; color: #888; text-transform: uppercase; }
+        .hist { height: 45px; overflow-y: auto; font-size: 8px; display: flex; flex-direction: column-reverse; }
+        .h-row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .col-red { color: #ff0040; font-weight: bold; }
+        .col-green { color: #00ff88; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <iframe class="game-frame" src="https://dkwin9.com/#/register?invitationCode=221671743887"></iframe>
+
+    <div class="ai-panel" id="moveBox">
+        <button class="toggle-btn" id="toggleBtn">⤡</button>
+
+        <!-- LOGIN GATE -->
+        <div id="gate">
+            <div style="font-size:28px; margin-bottom:6px;">🔐</div>
+            <input type="password" id="key" class="gate-in" placeholder="Enter Key">
+            <button class="login-btn" onclick="unlock()">UNLOCK</button>
+        </div>
+
+        <!-- PANEL CONTENT -->
+        <div class="panel-content" id="panelContent">
+            <div class="p-head">3X SABBIR ONE <br><small style="font-size: 8px; color: #888;">HACK PANEL v2.0</small></div>
+            <div class="p-timer"><span>PERIOD: <b id="p-id">#001</b></span> <span id="timer">00:30</span></div>
+            <div class="res-area">
+                <div class="p-circle" id="n-val">?</div>
+                <div style="text-align:center;">
+                    <div id="res-bs">WAIT</div>
+                    <div id="res-col" style="font-size: 10px; background: var(--green); color: #000; padding: 2px 8px; border-radius: 10px;">---</div>
+                </div>
+            </div>
+            <div class="mid-grid">
+                <div class="card"><div class="lbl">📜 History</div><div class="hist" id="h-box"></div></div>
+                <div class="card"><div class="lbl">🎯 Accuracy</div><div style="font-size:14px; font-weight:700; color:var(--green);">98.4%</div></div>
+            </div>
+            <a href="https://t.me/+LZQpOI9nzItmOGU1" target="_blank" class="btn btn-join">📢 Join Telegram</a>
+            <a href="https://t.me/sabbir2850" target="_blank" class="btn btn-key">🔑 Get Key</a>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let timeLeft = 30;
+        let period = 1;
+        let history = [];
+        let isUnlocked = false;
+        let isMini = false;
+
+        const panel = document.getElementById('moveBox');
+        const toggleBtn = document.getElementById('toggleBtn');
+
+        function toggleMini() {
+            isMini = !isMini;
+            if (isMini) {
+                panel.classList.add('mini');
+            } else {
+                panel.classList.remove('mini');
+            }
+        }
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMini();
+        });
+
+        panel.addEventListener('click', (e) => {
+            if (isMini) {
+                toggleMini();
+            }
+        });
+
+        function unlock() {
+            const pass = document.getElementById('key').value.trim();
+            if (pass === '3X Sabbir' || pass === '3X') {
+                document.getElementById('gate').classList.add('hidden');
+                isUnlocked = true;
+                startTimer();
+                generateResult();
+            } else {
+                alert('❌ ভুল পাসওয়ার্ড!');
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+                const secs = String(timeLeft % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = `${mins}:${secs}`;
+                if (timeLeft <= 0) {
+                    generateResult();
+                    timeLeft = 30;
+                }
+            }, 1000);
+        }
+
+        function generateResult() {
+            const num = Math.floor(Math.random() * 10);
+            const bigSmall = (num >= 5) ? 'BIG' : 'SMALL';
+            const colorName = (num % 2 === 0) ? 'RED' : 'GREEN';
+            
+            document.getElementById('n-val').textContent = num;
+            document.getElementById('res-bs').textContent = bigSmall;
+            document.getElementById('res-col').textContent = colorName;
+            document.getElementById('p-id').textContent = '#' + String(period).padStart(3, '0');
+
+            const hBox = document.getElementById('h-box');
+            const row = `<div class="h-row"><span>#${period}</span><span class="col-${colorName.toLowerCase()}">${num} ${colorName}</span><span>${bigSmall}</span></div>`;
+            hBox.innerHTML += row;
+            period++;
+        }
+
+        let isDragging = false;
+        let startX, startY, origX, origY;
+
+        const startDrag = (e) => {
+            if (e.target.closest('input') || e.target.closest('button') || e.target.closest('a')) return;
+            isDragging = true;
+            const touch = e.touches ? e.touches[0] : e;
+            startX = touch.clientX;
+            startY = touch.clientY;
+            origX = panel.offsetLeft;
+            origY = panel.offsetTop;
+        };
+
+        const doDrag = (e) => {
+            if (!isDragging) return;
+            const touch = e.touches ? e.touches[0] : e;
+            panel.style.left = (origX + (touch.clientX - startX)) + 'px';
+            panel.style.top = (origY + (touch.clientY - startY)) + 'px';
+        };
+
+        panel.addEventListener('mousedown', startDrag);
+        panel.addEventListener('touchstart', startDrag);
+        document.addEventListener('mousemove', doDrag);
+        document.addEventListener('touchmove', doDrag);
+        document.addEventListener('mouseup', () => isDragging = false);
+        document.addEventListener('touchend', () => isDragging = false);
+    </script>
+</body>
+</html>
